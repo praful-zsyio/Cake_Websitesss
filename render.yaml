@@ -3,7 +3,7 @@ services:
     name: crumb-room-backend
     runtime: python
     rootDir: backend
-    buildCommand: pip install -r requirements-prod.txt && python manage.py migrate --noinput && python manage.py seed_cakes && python manage.py collectstatic --noinput
+    buildCommand: pip install -r requirements.txt && python manage.py migrate --noinput && python manage.py seed_cakes && python manage.py collectstatic --noinput
     startCommand: gunicorn config.wsgi:application -c gunicorn.conf.py
     healthCheckPath: /healthz
     envVars:
