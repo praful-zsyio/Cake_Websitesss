@@ -4,7 +4,7 @@ services:
     runtime: python
     rootDir: backend
     buildCommand: pip install -r requirements-prod.txt && python manage.py migrate --noinput && python manage.py seed_cakes && python manage.py collectstatic --noinput
-    startCommand: gunicorn Admin_Page.wsgi:application -c gunicorn.conf.py
+    startCommand: gunicorn config.wsgi:application -c gunicorn.conf.py
     healthCheckPath: /healthz
     envVars:
       - key: PYTHON_VERSION

@@ -23,7 +23,7 @@ jobs:
       - run: python manage.py migrate --noinput
       - run: python manage.py seed_cakes
       - run: |
-          python -c "import os, django, json; os.environ.setdefault('DJANGO_SETTINGS_MODULE','Admin_Page.settings'); django.setup(); from django.test import Client; c = Client(HTTP_HOST='127.0.0.1'); assert c.get('/healthz').status_code == 200; assert c.get('/api/cakes/').status_code == 200; r = c.post('/api/rag/query/', json.dumps({'query':'eggless pistachio'}), content_type='application/json'); assert r.status_code == 200 and r.json()['sources']; print('Backend smoke OK')"
+          python -c "import os, django, json; os.environ.setdefault('DJANGO_SETTINGS_MODULE','config.settings'); django.setup(); from django.test import Client; c = Client(HTTP_HOST='127.0.0.1'); assert c.get('/healthz').status_code == 200; assert c.get('/api/cakes/').status_code == 200; r = c.post('/api/rag/query/', json.dumps({'query':'eggless pistachio'}), content_type='application/json'); assert r.status_code == 200 and r.json()['sources']; print('Backend smoke OK')"
 
   frontend-build:
     runs-on: ubuntu-latest

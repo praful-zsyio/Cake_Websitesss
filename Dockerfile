@@ -24,4 +24,4 @@ EXPOSE 8000
 HEALTHCHECK --interval=20s --timeout=5s --start-period=15s --retries=3 \
   CMD curl -fsS http://127.0.0.1:8000/healthz || exit 1
 
-CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_cakes && gunicorn Admin_Page.wsgi:application -c gunicorn.conf.py"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_cakes && gunicorn config.wsgi:application -c gunicorn.conf.py"]
