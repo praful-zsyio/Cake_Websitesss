@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crumb-api
+  namespace: crumb-room
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: crumb-api }
+  template:
+    metadata:
+      labels: { app: crumb-api }
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/your-org/crumb-room-api:latest
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: crumb-config }
+            - secretRef: { name: crumb-secrets }
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 20
+            periodSeconds: 15
+          resources:
+            requests: { cpu: "150m", memory: "256Mi" }
+            limits: { cpu: "500m", memory: "512Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: crumb-api
+  namespace: crumb-room
+spec:
+  selector: { app: crumb-api }
+  ports: [{ port: 80, targetPort: 8000 }]
+  type: ClusterIP

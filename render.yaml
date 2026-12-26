@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: crumb-room-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements-prod.txt && python manage.py migrate --noinput && python manage.py seed_cakes && python manage.py collectstatic --noinput
+    startCommand: gunicorn Admin_Page.wsgi:application -c gunicorn.conf.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com,localhost,127.0.0.1"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true

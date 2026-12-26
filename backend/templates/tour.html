@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Crumb Room — Interactive Shop Tour</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #F5F4EE;
+      --butter: #D8F23C;
+      --paper: #E8E5DB;
+      --cocoa: #18191B;
+      --ink: #000;
+      --line: rgba(24,25,27,.2);
+      --u: clamp(.86px, min(100vw/1440, 100vh/800), 1.35px);
+      --ease: cubic-bezier(.2,.7,.2,1);
+    }
+    @media (max-width: 820px) {
+      :root { --u: clamp(.9px, 100vw/400, 1.3px); }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--paper); color: var(--ink);
+      font-family: 'Figtree', system-ui, sans-serif; font-weight: 500;
+    }
+    .d { font-family: 'Archivo', sans-serif; font-weight: 900; font-stretch: 65%; text-transform: uppercase; line-height: .9; letter-spacing: -.005em; }
+    .l { font-family: 'Archivo', sans-serif; font-weight: 800; font-stretch: 92%; }
+    .stage {
+      position: fixed; inset: 0; overflow: hidden; cursor: grab; touch-action: none;
+    }
+    .stage.dragging { cursor: grabbing; }
+    .stage-img {
+      position: absolute; top: 0; left: 50%; height: 100%; width: 128%;
+      object-fit: cover; transform: translateX(-50%);
+      transition: filter 300ms var(--ease), opacity 350ms var(--ease);
+      user-select: none; -webkit-user-drag: none;
+    }
+    .pins { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+    .dot {
+      position: fixed; pointer-events: auto; width: 44px; height: 44px;
+      margin: -22px 0 0 -22px; border: 0; background: transparent; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .dot::before {
+      content: ''; width: 26px; height: 26px; border-radius: 50%;
+      background: var(--cream); box-shadow: 0 2px 12px rgba(0,0,0,.45);
+      transition: transform 200ms var(--ease);
+    }
+    .dot::after {
+      content: ''; position: absolute; width: 9px; height: 9px; border-radius: 50%;
+      background: var(--cocoa);
+    }
+    .dot:hover::before, .dot.open::before { transform: scale(1.22); }
+
+    .pop-card {
+      position: fixed; z-index: 9; width: calc(268 * var(--u));
+      background: rgba(245,244,238,.95); border-radius: calc(16 * var(--u));
+      padding: calc(18 * var(--u)) calc(20 * var(--u));
+      box-shadow: 0 10px 34px rgba(0,0,0,.28);
+      pointer-events: auto;
+    }
+    .pop-card h3 { margin: 0; font-size: calc(30 * var(--u)); font-stretch: 69%; color: var(--cocoa); }
+    .pop-card p { margin: 8px 0 14px; font-size: calc(15 * var(--u)); line-height: 1.32; color: var(--ink); }
+    .pop-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .pop-price { font-size: calc(22 * var(--u)); font-variant-numeric: tabular-nums; }
+    .btn-pill {
+      border: 0; border-radius: 99px; background: var(--cocoa); color: var(--cream);
+      height: calc(36 * var(--u)); padding: 0 calc(16 * var(--u)); cursor: pointer; font-size: calc(13.5 * var(--u));
+    }
+    .btn-pill:hover { background: var(--ink); }
+
+    .ui { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+    .ui > * { pointer-events: auto; }
+    .logo {
+      position: fixed; left: calc(40 * var(--u)); top: calc(26 * var(--u));
+      font-size: calc(34 * var(--u)); font-stretch: 72%; color: var(--cream);
+      text-decoration: none;
+    }
+    .tabs {
+      position: fixed; left: 50%; top: calc(22 * var(--u)); transform: translateX(-50%);
+      height: calc(44 * var(--u)); padding: calc(4 * var(--u));
+      background: rgba(245,244,238,.95); border-radius: 99px; display: flex; gap: 2px;
+    }
+    .tab {
+      border: 0; background: transparent; border-radius: 99px; padding: 0 calc(20 * var(--u));
+      cursor: pointer; font-size: calc(14.5 * var(--u)); color: var(--cocoa);
+    }
+    .tab.active { background: var(--cocoa); color: var(--cream); }
+    .box-btn {
+      position: fixed; right: calc(40 * var(--u)); top: calc(22 * var(--u));
+      height: calc(44 * var(--u)); border: 0; border-radius: 99px;
+      background: var(--cocoa); color: var(--cream);
+      padding: 0 calc(8 * var(--u)) 0 calc(18 * var(--u));
+      display: inline-flex; align-items: center; gap: calc(10 * var(--u));
+      cursor: pointer; font-size: calc(14.5 * var(--u));
+    }
+    .badge {
+      width: calc(28 * var(--u)); height: calc(28 * var(--u)); border-radius: 50%;
+      background: var(--butter); color: var(--cocoa);
+      display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;
+    }
+    .heading {
+      position: fixed; left: calc(40 * var(--u)); bottom: calc(210 * var(--u));
+      width: calc(330 * var(--u)); color: var(--cream); pointer-events: none;
+    }
+    .heading h1 { margin: 0; font-size: calc(70 * var(--u)); }
+    .heading p { margin: calc(12 * var(--u)) 0 0; font-size: calc(17 * var(--u)); max-width: 275px; line-height: 1.32; }
+    .switches {
+      position: fixed; left: calc(40 * var(--u)); bottom: calc(104 * var(--u));
+      width: calc(228 * var(--u)); background: rgba(245,244,238,.95);
+      border-radius: calc(16 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u));
+    }
+    .sw-row {
+      height: calc(42 * var(--u)); display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line); font-size: calc(15 * var(--u)); font-weight: 600;
+    }
+    .sw-row:last-child { border-bottom: 0; }
+    .sw {
+      width: calc(40 * var(--u)); height: calc(23 * var(--u)); border-radius: 99px; border: 0;
+      background: rgba(24,25,27,.22); position: relative; cursor: pointer; padding: 0;
+      transition: background 250ms var(--ease);
+    }
+    .sw[aria-checked="true"] { background: var(--cocoa); }
+    .sw::after {
+      content: ''; position: absolute; top: calc(3 * var(--u)); left: calc(3 * var(--u));
+      width: calc(17 * var(--u)); height: calc(17 * var(--u)); border-radius: 50%;
+      background: var(--cream); transition: transform 300ms var(--ease), background 250ms var(--ease);
+    }
+    .sw[aria-checked="true"]::after { transform: translateX(calc(17 * var(--u))); background: var(--butter); }
+    .chips {
+      position: fixed; left: 50%; bottom: calc(28 * var(--u)); transform: translateX(-50%);
+      background: rgba(245,244,238,.95); border-radius: 99px; padding: calc(5 * var(--u));
+      display: flex; gap: calc(6 * var(--u));
+    }
+    .chip {
+      height: calc(40 * var(--u)); padding: 0 calc(20 * var(--u)); border: 0; border-radius: 99px;
+      background: transparent; cursor: pointer; font-size: calc(14.5 * var(--u)); color: var(--cocoa); white-space: nowrap;
+    }
+    .chip.active { background: var(--cocoa); color: var(--cream); }
+    .hint {
+      position: fixed; left: 50%; bottom: calc(92 * var(--u)); transform: translateX(-50%);
+      background: rgba(24,25,27,.78); color: var(--cream); border-radius: 99px;
+      padding: calc(8 * var(--u)) calc(16 * var(--u)); font-size: calc(14 * var(--u));
+      display: flex; align-items: center; gap: 8px;
+    }
+    .cap { background: var(--cream); color: var(--cocoa); border-radius: 6px; padding: 2px 7px; font-size: 12px; }
+    .minimap {
+      position: fixed; right: calc(40 * var(--u)); top: calc(84 * var(--u));
+      width: calc(220 * var(--u)); aspect-ratio: 3/2; border-radius: calc(16 * var(--u));
+      background: rgba(245,244,238,.92); overflow: hidden; padding: 12px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .mini-room {
+      border-radius: 8px; border: 1px solid var(--line); background: var(--paper);
+      display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--cocoa);
+    }
+    .mini-room.active { background: var(--butter); border-color: var(--cocoa); }
+    .panel {
+      position: fixed; right: calc(40 * var(--u)); top: calc(78 * var(--u)); z-index: 12;
+      width: calc(340 * var(--u)); background: var(--cream); border-radius: calc(16 * var(--u));
+      padding: calc(22 * var(--u)) calc(24 * var(--u)); box-shadow: 0 14px 44px rgba(0,0,0,.28);
+      display: none;
+    }
+    .panel.open { display: block; }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <img class="stage-img" id="stageImg" alt="Cake shop room view">
+  </div>
+  <div class="pins" id="pins"></div>
+
+  <div class="ui">
+    <a class="logo d" href="{% url 'home' %}">Crumb Room</a>
+    <div class="tabs l">
+      <a class="tab" href="{% url 'home' %}" style="display:inline-flex;align-items:center;text-decoration:none;">Storefront</a>
+      <button class="tab active" type="button">Shop tour</button>
+      <a class="tab" href="{% url 'shop' %}" style="display:inline-flex;align-items:center;text-decoration:none;">Menu</a>
+    </div>
+    <button class="box-btn l" type="button" id="boxToggle">
+      <span>Your box</span>
+      <span class="badge" id="tourBadge">{{ cart_count|default:0 }}</span>
+    </button>
+
+    <div class="heading" id="heading">
+      <h1 class="d" id="roomTitle">Counter</h1>
+      <p id="roomDesc">Fresh bakes lined up at nine. Tap a dot to add to your box.</p>
+    </div>
+
+    <div class="switches">
+      <div class="sw-row"><span>Oven lights</span><button class="sw" role="switch" aria-checked="true" id="swLights"></button></div>
+      <div class="sw-row"><span>Fresh batch</span><button class="sw" role="switch" aria-checked="true" id="swStock"></button></div>
+    </div>
+
+    <div class="minimap l" id="minimap"></div>
+    <div class="hint" id="hint"><span class="cap l">A/D</span><span>or drag to look around.</span></div>
+    <div class="chips l" id="chips"></div>
+  </div>
+
+  <aside class="panel" id="panel"></aside>
+
+  <script>
+    const CAKES = {{ cakes_json|safe }};
+    const ROOMS = [
+      { id: 'counter', name: 'Counter', desc: 'Fresh bakes lined up at nine. Tap a dot to add to your box.', img: 'https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=1800&q=82' },
+      { id: 'display', name: 'Display', desc: 'Fruit, cream, and eggless layer cakes kept cool behind glass.', img: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=1800&q=82' },
+      { id: 'bench', name: 'Bench', desc: 'Every plaque is piped by hand while you wait.', img: 'https://images.unsplash.com/photo-1535141192574-5d4897c12636?auto=format&fit=crop&w=1800&q=82' },
+      { id: 'oven', name: 'Ovens', desc: 'Deep dark cocoa and blistered Basque rounds straight off the stone.', img: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1800&q=82' },
+    ];
+
+    function getCookie(n) {
+      const m = document.cookie.match(new RegExp('(^|;\\s*)' + n + '=([^;]*)'));
+      return m ? decodeURIComponent(m[2]) : '';
+    }
+    const csrftoken = getCookie('csrftoken');
+    let roomIdx = 0;
+    let pan = 0;
+    let lightsOn = true;
+    let freshOn = true;
+    let openCakeId = null;
+
+    const stage = document.getElementById('stage');
+    const stageImg = document.getElementById('stageImg');
+    const pinsEl = document.getElementById('pins');
+    const panelEl = document.getElementById('panel');
+
+    function applyPan() {
+      pan = Math.max(-1, Math.min(1, pan));
+      stageImg.style.transform = 'translateX(' + (-50 + pan * 10) + '%)';
+      renderPins();
+    }
+
+    function renderChips() {
+      document.getElementById('chips').innerHTML = ROOMS.map((r, i) =>
+        '<button class="chip ' + (i === roomIdx ? 'active' : '') + '" data-room="' + i + '">' + r.name + '</button>'
+      ).join('');
+      document.getElementById('minimap').innerHTML = ROOMS.map((r, i) =>
+        '<div class="mini-room ' + (i === roomIdx ? 'active' : '') + '" data-room="' + i + '" style="cursor:pointer;">' + r.name + '</div>'
+      ).join('');
+      document.querySelectorAll('[data-room]').forEach(el => {
+        el.onclick = () => { roomIdx = Number(el.dataset.room); pan = 0; openCakeId = null; render(); };
+      });
+    }
+
+    function renderPins() {
+      const room = ROOMS[roomIdx];
+      const list = CAKES.filter(c => c.tour_room === room.id);
+      let html = '';
+      list.forEach(c => {
+        const xPct = (c.tour_x || 0.5) * 100 + pan * 10;
+        const yPct = (c.tour_y || 0.5) * 100;
+        const isOpen = openCakeId === c.id;
+        html += '<button class="dot ' + (isOpen ? 'open' : '') + '" style="left:' + xPct + '%;top:' + yPct + '%;" data-dot="' + c.id + '" aria-label="' + c.name + '"></button>';
+        if (isOpen) {
+          const left = xPct > 62 ? 'calc(' + xPct + '% - 280px)' : 'calc(' + xPct + '% + 20px)';
+          const top = yPct < 36 ? 'calc(' + yPct + '% + 18px)' : 'calc(' + yPct + '% - 180px)';
+          html +=
+            '<div class="pop-card" style="left:' + left + ';top:' + top + ';">' +
+              '<h3 class="d">' + c.name + '</h3>' +
+              '<p>' + c.subtitle + '</p>' +
+              '<div class="pop-foot">' +
+                '<span class="pop-price l">€' + Number(c.price).toFixed(2) + '</span>' +
+                '<button class="btn-pill l" ' + (!freshOn ? 'disabled' : '') + ' data-add="' + c.id + '">' +
+                  (freshOn ? 'Add to box' : 'Baked Friday') +
+                '</button>' +
+              '</div>' +
+            '</div>';
+        }
+      });
+      pinsEl.innerHTML = html;
+      pinsEl.querySelectorAll('[data-dot]').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const id = Number(btn.dataset.dot);
+          openCakeId = openCakeId === id ? null : id;
+          renderPins();
+        };
+      });
+      pinsEl.querySelectorAll('[data-add]').forEach(btn => {
+        btn.onclick = async (e) => {
+          e.stopPropagation();
+          const res = await fetch('/api/cart/add/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+            body: JSON.stringify({ cake_id: Number(btn.dataset.add), quantity: 1 }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            document.getElementById('tourBadge').textContent = data.count;
+            btn.textContent = 'Added';
+            setTimeout(() => { btn.textContent = freshOn ? 'Add to box' : 'Baked Friday'; }, 900);
+          }
+        };
+      });
+    }
+
+    function render() {
+      const room = ROOMS[roomIdx];
+      stageImg.src = room.img;
+      stageImg.style.filter = lightsOn ? 'none' : 'brightness(0.55) saturate(0.85)';
+      document.getElementById('roomTitle').textContent = room.name;
+      document.getElementById('roomDesc').textContent = room.desc;
+      renderChips();
+      applyPan();
+    }
+
+    document.getElementById('swLights').onclick = function () {
+      lightsOn = !lightsOn;
+      this.setAttribute('aria-checked', String(lightsOn));
+      stageImg.style.filter = lightsOn ? 'none' : 'brightness(0.55) saturate(0.85)';
+    };
+    document.getElementById('swStock').onclick = function () {
+      freshOn = !freshOn;
+      this.setAttribute('aria-checked', String(freshOn));
+      renderPins();
+    };
+
+    document.getElementById('boxToggle').onclick = async function () {
+      panelEl.classList.toggle('open');
+      if (!panelEl.classList.contains('open')) return;
+      const res = await fetch('/api/cart/');
+      const data = await res.json();
+      document.getElementById('tourBadge').textContent = data.count || 0;
+      if (!data.items.length) {
+        panelEl.innerHTML = '<div class="d" style="font-size:30px;">Still empty.</div><p style="color:rgba(24,25,27,.7);">Tap any white dot in the shop to add a cake to your box.</p>';
+        return;
+      }
+      panelEl.innerHTML =
+        '<div class="d" style="font-size:30px;margin-bottom:10px;">Your box</div>' +
+        data.items.map(i => '<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;"><span>' + i.quantity + '× ' + i.name + '</span><strong class="l">€' + i.line_total.toFixed(2) + '</strong></div>').join('') +
+        '<div style="display:flex;justify-content:space-between;padding:12px 0;font-weight:800;"><span>Total</span><span>€' + data.total.toFixed(2) + '</span></div>' +
+        '<a href="{% url "checkout" %}" class="btn-pill l" style="display:flex;align-items:center;justify-content:center;text-decoration:none;width:100%;height:42px;">Checkout</a>';
+    };
+
+    let dragging = false, startX = 0, startPan = 0;
+    stage.addEventListener('pointerdown', e => {
+      dragging = true; startX = e.clientX; startPan = pan; stage.classList.add('dragging');
+      openCakeId = null; renderPins();
+    });
+    window.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      pan = startPan + (e.clientX - startX) / (window.innerWidth * 0.45);
+      applyPan();
+    });
+    window.addEventListener('pointerup', () => { dragging = false; stage.classList.remove('dragging'); });
+    window.addEventListener('keydown', e => {
+      if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') { pan += 0.18; applyPan(); }
+      if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') { pan -= 0.18; applyPan(); }
+      if (e.key === 'Escape') { openCakeId = null; panelEl.classList.remove('open'); renderPins(); }
+    });
+
+    render();
+  </script>
+</body>
+</html>

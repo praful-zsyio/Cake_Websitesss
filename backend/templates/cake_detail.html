@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}{{ cake.name }} — Crumb Room{% endblock %}
+
+{% block extra_css %}
+<style>
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 40px;
+    padding: 36px 0 56px;
+    border-bottom: 1px solid var(--line);
+  }
+  .detail-photo {
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--cream);
+    aspect-ratio: 4 / 3;
+  }
+  .detail-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .detail-title { margin: 8px 0 12px; font-size: clamp(42px, 5vw, 68px); color: var(--cocoa); }
+  .spec-table { border-top: 1px solid var(--line); margin: 20px 0; }
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14.5px;
+  }
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 40px;
+    padding: 48px 0;
+  }
+  .review-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  @media (max-width: 900px) {
+    .detail-grid, .reviews-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <div style="padding-top: 20px; font-size: 14px; color: var(--ink-muted);">
+    <a href="{% url 'shop' %}">Cakes</a> / <a href="{% url 'shop' %}?category={{ cake.category.slug }}">{{ cake.category.name }}</a> / {{ cake.name }}
+  </div>
+
+  <section class="detail-grid">
+    <div class="detail-photo">
+      <img src="{{ cake.image_url }}" alt="{{ cake.name }}">
+    </div>
+    <div>
+      {% if cake.badge %}<span class="l" style="background: var(--butter); padding: 4px 12px; border-radius: 99px; font-size: 12px;">{{ cake.badge }}</span>{% endif %}
+      <h1 class="detail-title d">{{ cake.name }}</h1>
+      <p style="font-size: 18px; color: var(--ink-muted); margin: 0 0 18px;">{{ cake.subtitle }}</p>
+      <div class="l tnum" style="font-size: 30px; margin-bottom: 18px;">€{{ cake.price }}</div>
+      <p style="max-width: 58ch; line-height: 1.55;">{{ cake.description }}</p>
+
+      <div class="spec-table">
+        <div class="spec-row"><span>Flavor</span><span class="l">{{ cake.flavor }}</span></div>
+        <div class="spec-row"><span>Size</span><span class="l">{{ cake.size_label }}</span></div>
+        <div class="spec-row"><span>Dietary</span><span class="l">{{ cake.get_dietary_display }}</span></div>
+        <div class="spec-row"><span>Allergens</span><span>{{ cake.allergens }}</span></div>
+        <div class="spec-row"><span>Availability</span><span class="l tnum">{% if cake.in_stock %}{{ cake.stock }} ready today{% else %}Sold out{% endif %}</span></div>
+      </div>
+
+      <div class="field" style="margin-bottom: 14px;">
+        <label for="cakeNote">Optional plaque message</label>
+        <input id="cakeNote" type="text" maxlength="120" placeholder="e.g. Happy Birthday Sam">
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn" type="button" id="addDetailBtn" {% if not cake.in_stock %}disabled{% endif %}>
+          {% if cake.in_stock %}Add to box — €{{ cake.price }}{% else %}Sold out{% endif %}
+        </button>
+        <a href="{% url 'tour' %}" class="btn btn-ghost">See in shop tour</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="reviews-grid">
+    <div>
+      <h2 class="d" style="font-size: 36px; margin: 0 0 16px;">Reviews ({{ reviews|length }})</h2>
+      {% for rev in reviews %}
+        <div class="review-item">
+          <div style="display: flex; justify-content: space-between;">
+            <strong class="l">{{ rev.author_name }}</strong>
+            <span class="l tnum">{{ rev.rating }}/5</span>
+          </div>
+          <p style="margin: 6px 0 0; color: var(--ink-muted);">{{ rev.comment }}</p>
+        </div>
+      {% empty %}
+        <p style="color: var(--ink-muted);">No reviews yet. Be the first to taste this one.</p>
+      {% endfor %}
+    </div>
+    <div style="background: var(--cream); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 22px 24px;">
+      <h3 class="d" style="font-size: 28px; margin: 0 0 14px;">Leave a note</h3>
+      <form method="post" style="display: grid; gap: 12px;">
+        {% csrf_token %}
+        <div class="field">
+          <label for="author_name">Name</label>
+          <input id="author_name" name="author_name" required>
+        </div>
+        <div class="field">
+          <label for="rating">Rating</label>
+          <select id="rating" name="rating">
+            <option value="5">5 — Outstanding</option>
+            <option value="4">4 — Very good</option>
+            <option value="3">3 — Solid</option>
+            <option value="2">2 — Needs work</option>
+            <option value="1">1 — Not for me</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="comment">Review</label>
+          <textarea id="comment" name="comment" rows="3" required></textarea>
+        </div>
+        <button class="btn" type="submit">Post review</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const btn = document.getElementById('addDetailBtn');
+  if (btn) {
+    btn.addEventListener('click', function () {
+      const note = document.getElementById('cakeNote').value.trim();
+      window.CrumbShop.addToCart({{ cake.id }}, 1, note, btn);
+    });
+  }
+</script>
+{% endblock %}

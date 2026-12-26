@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block title %}Cakes — Crumb Room{% endblock %}
+
+{% block extra_css %}
+<style>
+  .shop-head {
+    padding: 40px 0 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  .shop-head h1 { margin: 0; font-size: clamp(44px, 6vw, 84px); color: var(--cocoa); }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 24px;
+  }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    height: 38px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    background: var(--cream);
+    border: 1px solid var(--line);
+    display: inline-flex;
+    align-items: center;
+    font-size: 13.5px;
+  }
+  .chip:hover { background: var(--tint); }
+  .chip.active { background: var(--cocoa); color: var(--cream); border-color: var(--cocoa); }
+  .search-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .search-group input, .search-group select {
+    height: 38px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    background: var(--cream);
+    padding: 0 14px;
+    font-size: 14px;
+  }
+  .cake-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin: 32px 0;
+  }
+  .cake-card {
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .cake-img-wrap { position: relative; aspect-ratio: 4/3; overflow: hidden; background: var(--paper); }
+  .cake-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .cake-badge {
+    position: absolute; top: 12px; left: 12px;
+    background: var(--butter); color: var(--cocoa);
+    border-radius: var(--radius-pill); padding: 4px 12px; font-size: 12px;
+  }
+  .cake-body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+  .cake-title { margin: 0; font-size: 25px; font-stretch: 69%; color: var(--cocoa); }
+  .cake-meta { font-size: 12.5px; color: var(--ink-muted); margin-top: 4px; }
+  .cake-sub { margin: 8px 0 14px; font-size: 14.5px; color: var(--ink-muted); flex: 1; }
+  .cake-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); }
+  @media (max-width: 960px) { .cake-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .cake-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="shop-head">
+  <div class="wrap">
+    <h1 class="d">The counter</h1>
+    <div class="filter-bar">
+      <div class="chip-row l">
+        <a href="{% url 'shop' %}" class="chip {% if not selected_category %}active{% endif %}">All cakes</a>
+        {% for cat in categories %}
+          <a href="{% url 'shop' %}?category={{ cat.slug }}{% if dietary %}&dietary={{ dietary }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}" class="chip {% if selected_category == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+        {% endfor %}
+      </div>
+      <form method="get" class="search-group">
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+        <input type="text" name="q" value="{{ query }}" placeholder="Search flavor or cake…">
+        <select name="dietary" aria-label="Dietary filter">
+          <option value="">Any dietary</option>
+          {% for val, label in dietary_choices %}
+            <option value="{{ val }}" {% if dietary == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <select name="sort" aria-label="Sort">
+          <option value="featured" {% if sort == 'featured' %}selected{% endif %}>Featured</option>
+          <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: low to high</option>
+          <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: high to low</option>
+          <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+        </select>
+        <button class="btn" type="submit" style="height: 38px; padding: 0 16px;">Filter</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  {% if cakes %}
+    <div class="cake-grid">
+      {% for cake in cakes %}
+        <article class="cake-card">
+          <a href="{% url 'cake_detail' cake.slug %}" class="cake-img-wrap">
+            <img src="{{ cake.image_url }}" alt="{{ cake.name }}" loading="lazy">
+            {% if cake.badge %}<span class="cake-badge l">{{ cake.badge }}</span>{% endif %}
+          </a>
+          <div class="cake-body">
+            <h2 class="cake-title d"><a href="{% url 'cake_detail' cake.slug %}">{{ cake.name }}</a></h2>
+            <div class="cake-meta">{{ cake.category.name }} · {{ cake.get_dietary_display }} · {{ cake.size_label }}</div>
+            <p class="cake-sub">{{ cake.subtitle }}</p>
+            <div class="cake-foot">
+              <div>
+                <span class="l tnum" style="font-size: 21px;">€{{ cake.price }}</span>
+                {% if cake.compare_at_price %}
+                  <span class="tnum" style="font-size: 13.5px; color: var(--ink-muted); text-decoration: line-through; margin-left: 6px;">€{{ cake.compare_at_price }}</span>
+                {% endif %}
+              </div>
+              <button class="btn" type="button" data-add-cake="{{ cake.id }}" {% if not cake.in_stock %}disabled{% endif %} style="height: 38px; padding: 0 16px;">
+                {% if cake.in_stock %}Add to box{% else %}Sold out{% endif %}
+              </button>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div style="padding: 64px 0;">
+      <div class="d" style="font-size: 36px;">No cakes matched.</div>
+      <p style="color: var(--ink-muted);">Try clearing your search or choosing another category.</p>
+      <a href="{% url 'shop' %}" class="btn">Reset filters</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

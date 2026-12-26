@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Order confirmed — Crumb Room{% endblock %}
+{% block content %}
+<div class="wrap" style="padding: 56px 28px; max-width: 680px;">
+  <span class="l" style="background: var(--butter); padding: 5px 14px; border-radius: 99px; font-size: 13px;">Confirmed</span>
+  <h1 class="d" style="font-size: clamp(44px, 6vw, 76px); margin: 14px 0 12px;">See you at the counter.</h1>
+  <p style="font-size: 18px; color: var(--ink-muted); margin: 0 0 24px;">
+    Order <strong class="l tnum" style="color: var(--ink);">{{ order.order_number }}</strong> is logged in the bakery queue for {{ order.get_fulfillment_display|lower }}.
+  </p>
+  <div style="background: var(--cream); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 22px 24px;">
+    {% for item in order.items.all %}
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);">
+        <span>{{ item.quantity }}× {{ item.cake_name }}</span>
+        <span class="l tnum">€{{ item.line_total }}</span>
+      </div>
+    {% endfor %}
+    <div class="totals-line grand" style="margin-top: 12px;"><span>Total</span><span class="tnum">€{{ order.total }}</span></div>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap;">
+    <a href="{% url 'orders' %}?order_number={{ order.order_number }}" class="btn">Track this order</a>
+    <a href="{% url 'shop' %}" class="btn btn-ghost">Back to cakes</a>
+  </div>
+</div>
+{% endblock %}

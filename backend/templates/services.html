@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Custom Orders — Crumb Room{% endblock %}
+{% block content %}
+<div class="wrap" style="padding: 44px 28px; display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: start;">
+  <div>
+    <h1 class="d" style="font-size: clamp(46px, 6vw, 84px); margin: 0;">Custom cakes</h1>
+    <p style="max-width: 46ch; color: var(--ink-muted); font-size: 17.5px; margin: 16px 0 24px;">
+      Weddings, birthdays, studio launches, or a three-tier burnt Basque centerpiece. Share the date, headcount, and flavor direction and we will reply with a quote within 24 hours.
+    </p>
+    <div style="border-top: 1px solid var(--line);">
+      <div style="padding: 14px 0; border-bottom: 1px solid var(--line); display:flex;justify-content:space-between;"><span class="l">Lead time</span><span>48 hours minimum</span></div>
+      <div style="padding: 14px 0; border-bottom: 1px solid var(--line); display:flex;justify-content:space-between;"><span class="l">Dietary options</span><span>Classic, eggless, vegan, GF</span></div>
+      <div style="padding: 14px 0; border-bottom: 1px solid var(--line); display:flex;justify-content:space-between;"><span class="l">Tasting boxes</span><span>Available Fridays</span></div>
+    </div>
+  </div>
+  <form method="post" style="background: var(--cream); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 26px; display: grid; gap: 14px;">
+    {% csrf_token %}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="field"><label for="name">Name</label><input id="name" name="name" required></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="field"><label for="phone">Phone</label><input id="phone" name="phone"></div>
+      <div class="field"><label for="event_date">Event date</label><input id="event_date" name="event_date" type="date"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+      <div class="field"><label for="flavor">Flavor</label><input id="flavor" name="flavor" placeholder="Dark cocoa"></div>
+      <div class="field"><label for="servings">Servings</label><input id="servings" name="servings" type="number" min="4" value="20"></div>
+      <div class="field"><label for="budget">Budget</label><input id="budget" name="budget" placeholder="€120"></div>
+    </div>
+    <div class="field"><label for="inspiration_notes">Cake notes &amp; design</label><textarea id="inspiration_notes" name="inspiration_notes" rows="4" required placeholder="Tell us about colors, plaque text, or allergies."></textarea></div>
+    <button class="btn" type="submit">Send custom request</button>
+  </form>
+</div>
+{% endblock %}

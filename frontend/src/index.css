@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --cream: #F5F4EE;
+  --butter: #D8F23C;
+  --paper: #E8E5DB;
+  --cocoa: #18191B;
+  --line: rgba(24, 25, 27, 0.2);
+}
+
+.d {
+  font-family: 'Archivo', sans-serif;
+  font-weight: 900;
+  font-stretch: 65%;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: -0.005em;
+}
+
+.l {
+  font-family: 'Archivo', sans-serif;
+  font-weight: 800;
+  font-stretch: 92%;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}

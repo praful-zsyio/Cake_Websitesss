@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Contact — Crumb Room{% endblock %}
+{% block content %}
+<div class="wrap" style="padding: 44px 28px; display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: start;">
+  <div>
+    <h1 class="d" style="font-size: clamp(46px, 6vw, 84px); margin: 0;">Contact</h1>
+    <p style="color:var(--ink-muted);max-width:44ch;font-size:17px;margin:16px 0 24px;">Questions about allergens, same-day whole cakes, or corporate drops? Write to the counter.</p>
+    <div style="border-top:1px solid var(--line);">
+      <div style="padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;"><span class="l">Hours</span><span>Tue–Sun, 09:00–19:00</span></div>
+      <div style="padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;"><span class="l">Pickup</span><span style="text-align:right;">Housing Board Colony, Pithampur, Near Sharma Jalebi Shop</span></div>
+      <div style="padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;"><span class="l">Email</span><span>hello@crumbroom.local</span></div>
+    </div>
+  </div>
+  <form method="post" style="background:var(--cream);border:1px solid var(--line);border-radius:var(--radius-card);padding:26px;display:grid;gap:14px;">
+    {% csrf_token %}
+    <div class="field"><label for="name">Name</label><input id="name" name="name" required></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required></div>
+      <div class="field"><label for="phone">Phone</label><input id="phone" name="phone"></div>
+    </div>
+    <div class="field"><label for="desc">Message</label><textarea id="desc" name="desc" rows="4" required></textarea></div>
+    <button class="btn" type="submit">Send message</button>
+  </form>
+</div>
+{% endblock %}

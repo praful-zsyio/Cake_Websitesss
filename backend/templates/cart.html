@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Your box — Crumb Room{% endblock %}
+{% block content %}
+<div class="wrap" style="padding: 40px 28px;">
+  <h1 class="d" style="font-size: clamp(44px, 6vw, 80px); margin: 0 0 28px;">Your box</h1>
+  {% if cart_data.items %}
+    <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 36px; align-items: start;">
+      <div style="border-top: 1px solid var(--line);">
+        {% for item in cart_data.items %}
+          <div style="display: grid; grid-template-columns: 88px 1fr auto; gap: 16px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line);">
+            <img src="{{ item.image_url }}" alt="{{ item.name }}" style="width:88px;height:88px;object-fit:cover;border-radius:12px;">
+            <div>
+              <a href="{% url 'cake_detail' item.slug %}" class="l" style="font-size: 18px;">{{ item.name }}</a>
+              <div style="font-size: 13.5px; color: var(--ink-muted);">{{ item.size_label }}</div>
+              {% if item.cake_note %}<div style="font-size: 13px; margin-top: 4px;">Plaque: “{{ item.cake_note }}”</div>{% endif %}
+              <div style="margin-top: 8px; font-size: 14px;" class="tnum">Qty: {{ item.quantity }}</div>
+            </div>
+            <div class="l tnum" style="font-size: 20px;">€{{ item.line_total|floatformat:2 }}</div>
+          </div>
+        {% endfor %}
+      </div>
+      <div style="background: var(--cream); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 24px;">
+        <div class="d" style="font-size: 28px; margin-bottom: 16px;">Summary</div>
+        <div class="totals-line"><span>Subtotal</span><span class="tnum">€{{ cart_data.subtotal|floatformat:2 }}</span></div>
+        {% if cart_data.discount > 0 %}
+          <div class="totals-line" style="margin-top: 8px;"><span>Discount ({{ cart_data.coupon_code }})</span><span class="tnum">−€{{ cart_data.discount|floatformat:2 }}</span></div>
+        {% endif %}
+        <div class="totals-line grand" style="margin: 14px 0 20px;"><span>Total</span><span class="tnum">€{{ cart_data.total|floatformat:2 }}</span></div>
+        <a href="{% url 'checkout' %}" class="btn" style="width: 100%;">Proceed to checkout</a>
+        <p style="font-size: 13px; color: var(--ink-muted); margin: 12px 0 0;">Local delivery fee (€6.50) applies only if selected at checkout. Use the slide-out box button to adjust quantities or apply a coupon.</p>
+      </div>
+    </div>
+  {% else %}
+    <div style="background: var(--cream); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 48px 28px; max-width: 520px;">
+      <div class="d" style="font-size: 36px; margin-bottom: 10px;">Still empty.</div>
+      <p style="color: var(--ink-muted); margin: 0 0 20px;">Browse the counter or walk through the interactive cake shop tour.</p>
+      <a href="{% url 'shop' %}" class="btn">Shop cakes</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

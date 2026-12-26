@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Checkout — Crumb Room{% endblock %}
+{% block content %}
+<div class="wrap" style="padding: 40px 28px;">
+  <h1 class="d" style="font-size: clamp(44px, 6vw, 80px); margin: 0 0 28px;">Checkout</h1>
+  {% if cart_data.items %}
+    <form method="post" style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 36px; align-items: start;">
+      {% csrf_token %}
+      <div style="background: var(--cream); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 26px; display: grid; gap: 16px;">
+        <div class="d" style="font-size: 28px;">Your details</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="field"><label for="customer_name">Full name</label><input id="customer_name" name="customer_name" required></div>
+          <div class="field"><label for="customer_phone">Phone</label><input id="customer_phone" name="customer_phone" required></div>
+        </div>
+        <div class="field"><label for="customer_email">Email</label><input id="customer_email" name="customer_email" type="email" required></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="field">
+            <label for="fulfillment">Fulfillment</label>
+            <select id="fulfillment" name="fulfillment">
+              <option value="pickup">Bakery pickup (Free)</option>
+              <option value="delivery">Local delivery (+€6.50)</option>
+            </select>
+          </div>
+          <div class="field"><label for="delivery_date">Preferred date</label><input id="delivery_date" name="delivery_date" type="date" value="{{ today_str }}"></div>
+        </div>
+        <div class="field" id="addressWrap" style="display:none;">
+          <label for="delivery_address">Delivery address</label>
+          <textarea id="delivery_address" name="delivery_address" rows="2" placeholder="Street, apartment, postal code"></textarea>
+        </div>
+        <div class="field"><label for="notes">Order notes</label><textarea id="notes" name="notes" rows="2" placeholder="Pickup time, allergy note, candles…"></textarea></div>
+        <button class="btn" type="submit" style="height: 48px;">Place order</button>
+      </div>
+
+      <div style="background: var(--cream); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 24px;">
+        <div class="d" style="font-size: 28px; margin-bottom: 14px;">Order summary</div>
+        {% for item in cart_data.items %}
+          <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;">
+            <span>{{ item.quantity }}× {{ item.name }}</span>
+            <span class="l tnum">€{{ item.line_total|floatformat:2 }}</span>
+          </div>
+        {% endfor %}
+        <div class="totals-line" style="margin-top: 12px;"><span>Subtotal</span><span class="tnum">€{{ cart_data.subtotal|floatformat:2 }}</span></div>
+        {% if cart_data.discount > 0 %}
+          <div class="totals-line" style="margin-top: 6px;"><span>Discount</span><span class="tnum">−€{{ cart_data.discount|floatformat:2 }}</span></div>
+        {% endif %}
+        <div class="totals-line" style="margin-top: 6px;"><span>Delivery</span><span class="tnum" id="deliveryFeeText">€0.00</span></div>
+        <div class="totals-line grand" style="margin-top: 12px;"><span>Total</span><span class="tnum" id="grandTotalText">€{{ cart_data.total|floatformat:2 }}</span></div>
+      </div>
+    </form>
+  {% else %}
+    <p>Your box is empty. <a href="{% url 'shop' %}" class="l" style="text-decoration:underline;">Browse cakes</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  const sel = document.getElementById('fulfillment');
+  const wrap = document.getElementById('addressWrap');
+  const feeText = document.getElementById('deliveryFeeText');
+  const totalText = document.getElementById('grandTotalText');
+  const baseTotal = {{ cart_data.total|default:0 }};
+  if (sel) {
+    sel.addEventListener('change', function () {
+      const isDel = sel.value === 'delivery';
+      wrap.style.display = isDel ? 'grid' : 'none';
+      feeText.textContent = isDel ? '€6.50' : '€0.00';
+      totalText.textContent = '€' + (baseTotal + (isDel ? 6.5 : 0)).toFixed(2);
+    });
+  }
+</script>
+{% endblock %}

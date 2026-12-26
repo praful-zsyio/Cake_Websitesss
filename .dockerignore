@@ -1,0 +1,10 @@
+.git
+.github
+__pycache__
+*.pyc
+Scripts
+frontend/node_modules
+frontend/dist
+staticfiles
+*.log
+.env
