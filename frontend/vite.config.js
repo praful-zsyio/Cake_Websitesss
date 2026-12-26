@@ -3,17 +3,17 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const backendUrl = env.VITE_BACKEND_URL || 'http://127.0.0.1:8000'
+  const backendUrl = env.VITE_BACKEND_URL || 'https://cake-websitesss-1.onrender.com'
 
   return {
     plugins: [react()],
     server: {
       port: 5173,
       proxy: {
-        '/api': backendUrl,
-        '/healthz': backendUrl,
-        '/readyz': backendUrl,
-        '/bowl-room': backendUrl,
+        '/api': { target: backendUrl, changeOrigin: true },
+        '/healthz': { target: backendUrl, changeOrigin: true },
+        '/readyz': { target: backendUrl, changeOrigin: true },
+        '/bowl-room': { target: backendUrl, changeOrigin: true },
       },
     },
   }

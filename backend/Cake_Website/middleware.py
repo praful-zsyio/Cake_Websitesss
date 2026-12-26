@@ -91,7 +91,27 @@ class SecurityHeadersMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        response = self.get_response(request)
+        origin = request.META.get('HTTP_ORIGIN', '')
+        allowed = (
+            origin.endswith('.vercel.app')
+            or origin == 'https://cake-websitesss-1.onrender.com'
+            or origin.startswith('http://localhost:')
+            or origin.startswith('http://127.0.0.1:')
+            or (origin and origin == getattr(settings, 'FRONTEND_URL', ''))
+        )
+        if request.method == 'OPTIONS' and request.path.startswith('/api/'):
+            from django.http import HttpResponse
+            response = HttpResponse(status=204)
+        else:
+            response = self.get_response(request)
+
+        if allowed and origin:
+            response['Access-Control-Allow-Origin'] = origin
+            response['Access-Control-Allow-Credentials'] = 'true'
+            response['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, X-CSRFToken, X-Firebase-Phone-Token'
+            response['Access-Control-Allow-Methods'] = 'GET, POST, PUT, PATCH, DELETE, OPTIONS'
+            response['Vary'] = 'Origin'
+
         response.setdefault('X-Content-Type-Options', 'nosniff')
         response.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
         response.setdefault('Permissions-Policy', 'geolocation=(), microphone=(), camera=()')

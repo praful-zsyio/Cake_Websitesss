@@ -1,0 +1,28 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://cake-websitesss-1.onrender.com/api/:path*"
+    },
+    {
+      "source": "/healthz",
+      "destination": "https://cake-websitesss-1.onrender.com/healthz"
+    },
+    {
+      "source": "/readyz",
+      "destination": "https://cake-websitesss-1.onrender.com/readyz"
+    },
+    {
+      "source": "/bowl-room",
+      "destination": "https://cake-websitesss-1.onrender.com/bowl-room/"
+    },
+    {
+      "source": "/bowl-room/",
+      "destination": "https://cake-websitesss-1.onrender.com/bowl-room/"
+    },
+    {
+      "source": "/((?!assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
